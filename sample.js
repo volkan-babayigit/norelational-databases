@@ -15,7 +15,7 @@ const { MongoClient } = require("mongodb");
 
 // The connection string tells the driver where MongoDB is running.
 // "mongodb://localhost:27017" is the default for a local installation.
-const URI = "mongodb://localhost:27017";
+const URI = process.env.MONGODB_URI || "mongodb://localhost:27017";
 
 // MongoClient is the entry point to the driver.
 // You create one client per application.
@@ -27,66 +27,39 @@ const client = new MongoClient(URI);
 // "await" pauses execution until the operation completes.
 // ------------------------------------------------------------
 async function main() {
-  // Open the connection to MongoDB.
   await client.connect();
+  try {
+    const books = client.db("book_db").collection("books");
+    await books.deleteMany({});
 
-  // Select the database and collection to work with.
-  // If they do not exist yet, MongoDB creates them on first write.
-  const books = client.db("book_db").collection("books");
+    await books.insertOne({
+      title: "The Little Prince",
+      publisher: { name: "Gallimard", country: "France" },
+    });
+    await books.insertOne({ title: "Dune", tags: ["desert", "politics", "science fiction"] });
+    await books.insertMany([
+      { title: "The Stranger", publisher: { name: "Gallimard", country: "France" }, tags: ["novel"] },
+      { title: "The Hobbit", publisher: { name: "Allen & Unwin", country: "UK" } },
+      { title: "Kindred", tags: ["history", "time travel"] },
+      { title: "Persepolis", publisher: { name: "L'Association", country: "France" }, tags: ["memoir", "comics"] },
+      { title: "Frankenstein", tags: ["gothic", "fiction"] },
+    ]);
 
-  // Start fresh on every run.
-  await books.deleteMany({});
+    const all = await books.find().toArray();
+    for (const book of all) console.log(book.title);
 
-  // ----------------------------------------------------------
-  // TODO 1 - insertOne with an embedded object
-  // ----------------------------------------------------------
-  // In mongosh you would write:
-  //   db.books.insertOne({ title: "...", publisher: { name: "...", country: "..." } })
-  //
-  // Do the same here. Insert one book that has a publisher field
-  // containing an embedded object with at least a name and a country.
+    const fromFrance = { "publisher.country": "France" };
+    const first = await books.findOne(fromFrance);
+    console.log("First French publication", first?.title);
+    const french = await books.find(fromFrance).toArray();
+    console.log("Published in France", french.length);
+    for (const book of french) console.log(book.title);
 
-  // ----------------------------------------------------------
-  // TODO 2 - insertOne with an array
-  // ----------------------------------------------------------
-  // Insert one book that has a tags field containing
-  // an array of at least 3 strings.
-
-  // ----------------------------------------------------------
-  // TODO 3 - insertMany
-  // ----------------------------------------------------------
-  // Insert at least 5 books in a single call using insertMany.
-  // Include a mix: some with a publisher object, some with tags, some with both.
-
-  // ----------------------------------------------------------
-  // TODO 4 - find all documents
-  // ----------------------------------------------------------
-  // Retrieve every document in the collection and log each title.
-  // Hint: find() returns a cursor - call .toArray() to get an array.
-
-  // ----------------------------------------------------------
-  // TODO 5 - findOne with dot notation
-  // ----------------------------------------------------------
-  // Find the first book whose publisher.country is "France".
-  // Dot notation lets you filter on a field inside an embedded object:
-  //   { "publisher.country": "France" }
-  // Log the title of the result.
-
-  // ----------------------------------------------------------
-  // TODO 6 - find with a filter
-  // ----------------------------------------------------------
-  // Find all books whose publisher.country is "France".
-  // Log how many there are and list their titles.
-
-  // ----------------------------------------------------------
-  // TODO 7 - find with $exists
-  // ----------------------------------------------------------
-  // Find all books that have a tags field, regardless of its value.
-  //   { tags: { $exists: true } }
-  // Log each title and its tags array.
-
-  // Always close the connection when you are done.
-  await client.close();
+    const tagged = await books.find({ tags: { $exists: true } }).toArray();
+    for (const book of tagged) console.log(book.title, book.tags);
+  } finally {
+    await client.close();
+  }
 }
 
 main().catch((err) => {
