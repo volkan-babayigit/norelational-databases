@@ -1,6 +1,6 @@
-# Lab 01 - Local MongoDB
+# MongoDB users and Node.js
 
-[![Grade Lab 01](https://github.com/web-development-mart/norelational-databases/actions/workflows/grade-lab01.yml/badge.svg)](https://github.com/web-development-mart/norelational-databases/actions/workflows/grade-lab01.yml)
+Use a dedicated MongoDB instance. Seeding clears blog_db.users. After seeding, run node check-routes.js from backend to verify all seven users, the three French addresses and the five skills arrays. The check starts and stops its own HTTP server.
 
 ## Setup
 
