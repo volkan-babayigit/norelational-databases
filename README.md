@@ -1,4 +1,4 @@
-# Blog API
+# Blog REST API
 
 The Express application serves ten routes for users and posts. It stores documents in MongoDB through Mongoose and populates the author on post reads and writes.
 
