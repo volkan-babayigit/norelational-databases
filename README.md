@@ -1,4 +1,4 @@
-# Non Relational Databases
+# Non-Relational Databases
 
 | Lab | Solution | Local checks passed |
 | --- | --- | --- |
