@@ -1,3 +1,4 @@
+require("dotenv").config();
 const mongoose = require("mongoose");
 const User = require("./models/user");
 const Post = require("./models/post");
@@ -11,20 +12,15 @@ const URI = process.env.MONGODB_URI || "mongodb://localhost:27017/blog_db";
 async function main() {
   await mongoose.connect(URI);
 
-  // TODO: delete all existing documents from the users collection
-  // Hint: User.deleteMany({})
-
-  // TODO: delete all existing documents from the posts collection
-
-  // TODO: insert all users from usersData into the database
-  // Hint: User.insertMany(usersData)
-
-  // TODO: insert all posts from postsData into the database
-
-  // TODO: log how many users and posts were inserted
-  // Hint: User.countDocuments() returns the total count
-
-  await mongoose.disconnect();
+  try {
+    await Post.deleteMany({});
+    await User.deleteMany({});
+    const users = await User.insertMany(usersData);
+    const posts = await Post.insertMany(postsData);
+    console.log("Inserted", users.length, "users and", posts.length, "posts");
+  } finally {
+    await mongoose.disconnect();
+  }
 }
 
 main().catch((err) => {

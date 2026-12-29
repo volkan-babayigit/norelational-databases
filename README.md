@@ -1,86 +1,38 @@
-# Lab 03 - REST API with Express and MongoDB
+# Blog API
 
-## What this lab is about
+The Express application serves ten routes for users and posts. It stores documents in MongoDB through Mongoose and populates the author on post reads and writes.
 
-In previous labs you queried MongoDB directly from a script. In a real application, the database is never exposed to the browser - a server sits in between and exposes a controlled interface: a REST API.
+## Run locally or with Atlas
 
-In this lab you will build that interface using Express. The frontend is already provided - once your API works, the browser will be able to create, read, update, and delete users and posts.
-
-## Setup
-
-Make sure MongoDB is running locally on port 27017.
-
-```bash
-cd backend
-npm install
+```sh
+git clone --branch 03-restAPI https://github.com/volkan-babayigit/norelational-databases.git
+cd norelational-databases/backend
+npm ci
 ```
 
-Seed the database with sample users and posts:
+Copy `.env.example` to `.env` in backend. Keep the default for a local MongoDB instance or set MONGODB_URI to an Atlas connection string that includes a dedicated lab database. The server and seed script read the same file. Keep credentials out of Git.
 
-```bash
+**Seeding replaces the users and posts in the selected database.** Use a disposable lab database. The seed adds seven users and fourteen posts.
+
+```sh
 npm run seed
-```
-
-## Project structure
-
-```
-backend/
-  server.js              - Express app - provided, do not modify
-  routes/
-    users.js             - Wires URLs to controllers - provided
-    posts.js             - Wires URLs to controllers - provided
-  controllers/
-    users.js             - Handles req/res, calls service - provided
-    posts.js             - Handles req/res, calls service - provided
-  services/
-    users.js             - MongoDB operations - fill in the TODOs
-    posts.js             - MongoDB operations - fill in the TODOs
-  models/
-    user.js              - User document shape - provided
-    post.js              - Post document shape - provided
-  seed.js                - Sample data - provided
-frontend/
-  index.html             - Browser client - provided
-```
-
-## Your task
-
-Open `backend/services/users.js` and `backend/services/posts.js`. Each file has 5 functions with TODOs. Fill them in using the MongoDB driver.
-
-| Function | Task |
-|----------|------|
-| `findAll()` | Return all documents as an array |
-| `findById(id)` | Return one document by `_id` |
-| `create(body)` | Insert a new document, return the full inserted document |
-| `update(id, body)` | Update a document with `$set`, return the updated document |
-| `remove(id)` | Delete a document, return `deletedCount` |
-
-Both `users.js` and `posts.js` follow the same pattern. The models (`models/user.js`, `models/post.js`) provide helper functions (`createUserDocument`, `createPostDocument`) to build a clean object from `req.body` before inserting or updating.
-
-## Commands reference
-
-| Command | What it does |
-|---------|-------------|
-| `Model.find()` | Get all documents |
-| `Model.findById(id)` | Get one document by id, returns `null` if not found |
-| `Model.create(doc)` | Insert a document, returns the saved document |
-| `Model.findByIdAndUpdate(id, update, { new: true })` | Update and return the new document |
-| `Model.findByIdAndDelete(id)` | Delete a document, returns the deleted document or `null` |
-
-## Run the server
-
-```bash
 npm start
 ```
 
-Then open `frontend/index.html` in your browser.
+Open frontend/index.html in a browser. The API listens on port 3000 by default. The starter authentication middleware is a demonstration only. Run this project as a local lab.
 
-## HTTP status codes to use
+| Method | Path for each of users and posts | Success |
+| --- | --- | --- |
+| GET | /users or /posts | 200 with an array |
+| GET | /users/:id or /posts/:id | 200 with one document |
+| POST | /users or /posts | 201 with the created document |
+| PUT | /users/:id or /posts/:id | 200 with the updated fields and remaining document |
+| DELETE | /users/:id or /posts/:id | 204 with an empty body |
 
-| Situation | Status code |
-|-----------|-------------|
-| Successful read | `200` |
-| Document created | `201` |
-| Successful delete | `204` |
-| Document not found | `404` |
-| Server error | `500` |
+Use a user ID as author when creating a post. Include title and content. Missing post fields return 400. A well-formed ID that has no match returns 404 on read, update or deletion.
+
+## Verify
+
+From backend, run `npm test` against the seeded lab database. Playwright can start the server on port 3000. The suite covers 21 scenarios. With the API running, `node practice/lifecycle.js` also checks missing fields, list membership, partial updates, deletion and repeated deletion.
+
+For the earlier standalone exercise run `node practice/check.js` or start its mock server with `node practice/server.js` while port 3000 is free. See [the exploration notes](questions/notes.md) for the 17 questions and [the data model](https://github.com/volkan-babayigit/norelational-databases/tree/01-intro/practice) for the shell exercises.

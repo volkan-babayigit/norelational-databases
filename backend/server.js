@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 
@@ -5,6 +6,8 @@ const URI = process.env.MONGODB_URI || "mongodb://localhost:27017/blog_db";
 const PORT = process.env.PORT || 3000;
 
 const app = express();
+
+app.use(require("./middleware/logger"));
 
 // Parse incoming JSON bodies
 app.use(express.json());
@@ -17,6 +20,8 @@ app.use((req, res, next) => {
   if (req.method === "OPTIONS") return res.sendStatus(204);
   next();
 });
+
+app.post("/posts", require("./middleware/validatePost"));
 
 // Mount routers - provided, do not modify
 app.use("/users", require("./routes/users"));
