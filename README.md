@@ -9,11 +9,11 @@ cd backend
 npm install
 ```
 
-Make sure MongoDB is running locally on port 27017....
+Make sure MongoDB is running locally on port 27017.
 
-## Your task
+## Implementation
 
-Open `backend/seed.js` and fill in the seven TODOs.
+The seed script implements these seven operations.
 
 | TODO | Operation                | What to do                                                                                                                         |
 | ---- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ node seed.js
 node grading/grade.js
 ```
 
-All 7 checks must pass. The grader also runs automatically on GitHub when you push.
+All seven checks passed locally. Run the route checks with `node check-routes.js`.
 
 ## View the data in the browser
 
@@ -56,5 +56,3 @@ Then open `frontend/index.html` in your browser. You will see three sections:
 - **All Users** - every document (no filter)
 - **Users from France** - `find({ "address.country": "France" })`
 - **Users with Skills** - `find({ skills: { $exists: true } })`
-
-`server.js` is provided for you - you do not need to modify it. Notice that each filtered view requires its own hardcoded route. That limitation is exactly what a REST API solves - you will build one in sessions 7 and 8.
