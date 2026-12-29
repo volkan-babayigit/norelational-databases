@@ -1,4 +1,4 @@
-# MongoDB users and Node.js
+# MongoDB Users and Node.js
 
 Use a dedicated MongoDB instance. Seeding clears blog_db.users. After seeding, run node check-routes.js from backend to verify all seven users, the three French addresses and the five skills arrays. The check starts and stops its own HTTP server.
 
